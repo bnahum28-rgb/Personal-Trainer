@@ -80,7 +80,7 @@ const SYNC_URL = "https://script.google.com/macros/s/AKfycbyG7jrhkgEr6ytpDzin8TG
 const SYNC_TOKEN = "pt-14f28d5e3061";      // must match TOKEN in the Apps Script
 
 // ---------- PROGRAM ----------
-const START = "2026-11-30", END = "2026-12-27", FINAL = "2026-12-28", GOAL_LOSS = 5;
+const START = "2026-12-01", END = "2026-12-28", FINAL = "2026-12-29", GOAL_LOSS = 5;
 const STORE = "pt_state_v1";
 const DEFAULT_TARGETS = {cal: 1800, floor: 1700, pro: 125, steps: 10000};
 const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
@@ -114,7 +114,7 @@ const WORKOUTS = {
     ["gk","Cable glute kickback (each side)","2 x 10","cable glute kickback form"],
     ["cr","Seated calf raise","3 x 10","seated calf raise form"]]}
 };
-const SCHEDULE = {0: null, 1: "back", 2: "chest", 3: "legsA", 4: "back", 5: "chest", 6: "legsB"}; // getDay(): 0 = Sunday (rest)
+const SCHEDULE = {0: "legsB", 1: null, 2: "back", 3: "chest", 4: "legsA", 5: "back", 6: "chest"}; // getDay(): 1 = Monday (rest)
 
 // ---------- DATES ----------
 const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -231,7 +231,7 @@ function renderToday() {
   const isFinal = d > END, wid = isFinal ? null : SCHEDULE[wd], W = wid ? WORKOUTS[wid] : null;
   const dayNo = diffDays(START, d) + 1;
   let h = `<div class="datebar"><button id="prev" ${d <= START ? "disabled" : ""}>&#9664;</button><div class="d"><b>${label(d)}</b><span>${isFinal ? "Final weigh-in" : "Day " + dayNo + " of 28"}${d === realToday() ? " &middot; today" : ""}</span></div><button id="next" ${d >= FINAL ? "disabled" : ""}>&#9654;</button></div>`;
-  if (realToday() < START) h += `<div class="card note">Your program starts Monday, Nov 30. You can look around until then.</div>`;
+  if (realToday() < START) h += `<div class="card note">Your program starts Tuesday, Dec 1. You can look around until then.</div>`;
   if (d !== real) h += `<div style="margin-bottom:10px"><button id="gotoday">Jump to today</button></div>`;
   if (W) {
     h += `<div class="card"><h2>${W.name}</h2>`;
@@ -254,7 +254,7 @@ function renderToday() {
       <div class="field"><label>Steps<span class="sub">Target ${T().steps.toLocaleString()}</span></label><span><input class="in" inputmode="numeric" autocomplete="off" data-k="daily" data-f="steps" value="${x.steps != null ? x.steps : ""}"><span id="c-steps"></span></span></div></div>`;
   }
   h += `<div class="card"><h2>${isFinal ? "Final weigh-in" : "Weigh-in"}</h2><div class="field"><label>Weight (lb)<span class="sub">Morning, after the bathroom, before coffee</span></label><input class="in" inputmode="decimal" autocomplete="off" data-k="weight" value="${state.weights[d] != null ? fmt(state.weights[d]) : ""}"></div></div>`;
-  if (wd === 0 && d <= END) h += `<div class="card"><h2>Weekly check-in</h2><div class="note">Copy this week's numbers and text them to your coach.</div><div class="row2"><button class="pri" id="sumbtn">Copy weekly summary</button></div></div>`;
+  if (wd === 1 && d <= END) h += `<div class="card"><h2>Weekly check-in</h2><div class="note">Copy this week's numbers and text them to your coach.</div><div class="row2"><button class="pri" id="sumbtn">Copy weekly summary</button></div></div>`;
   view.innerHTML = h;
   $("#prev").onclick = () => { viewDate = addDays(viewDate, -1); render(); };
   $("#next").onclick = () => { viewDate = addDays(viewDate, 1); render(); };
